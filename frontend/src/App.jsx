@@ -11,6 +11,8 @@ import AttendancePage from './pages/attendance/AttendancePage'
 import AcademicPage from './pages/academic/AcademicPage'
 import FeesPage from './pages/fees/FeesPage'
 import RiskAnalysisPage from './pages/risk/RiskAnalysisPage'
+import InterventionsPage from './pages/interventions/InterventionsPage'
+import ReportsPage from './pages/reports/ReportsPage'
 import StudentProfilePage from './pages/students/StudentProfilePage'
 import StudentsPage from './pages/students/StudentsPage'
 import { AdminDashboard, TeacherDashboard } from './pages/dashboards'
@@ -20,23 +22,16 @@ import { HomeRedirect, ProtectedRoute, PublicOnlyRoute, RoleRoute } from './rout
 export default function App() {
   return (
     <Routes>
-      {/* Not signed in */}
       <Route element={<PublicOnlyRoute />}>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       </Route>
-
-      {/* Signed in */}
       <Route element={<ProtectedRoute />}>
         <Route path="/set-password" element={<SetPasswordPage />} />
-
         <Route element={<AppLayout />}>
           <Route index element={<HomeRedirect />} />
-
-          {/* Shared pages: each one checks the role and the database scope. */}
           <Route path="/students/:studentId" element={<StudentProfilePage />} />
           <Route path="/classes/:classId" element={<ClassDetailPage />} />
-
           <Route element={<RoleRoute allow={['admin']} />}>
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/teachers" element={<TeachersPage />} />
@@ -47,8 +42,9 @@ export default function App() {
             <Route path="/admin/academic" element={<AcademicPage />} />
             <Route path="/admin/fees" element={<FeesPage />} />
             <Route path="/admin/risk" element={<RiskAnalysisPage />} />
+            <Route path="/admin/interventions" element={<InterventionsPage />} />
+            <Route path="/admin/reports" element={<ReportsPage />} />
           </Route>
-
           <Route element={<RoleRoute allow={['teacher']} />}>
             <Route path="/teacher" element={<TeacherDashboard />} />
             <Route path="/teacher/classes" element={<ClassesPage canManage={false} />} />
@@ -57,10 +53,11 @@ export default function App() {
             <Route path="/teacher/academic" element={<AcademicPage />} />
             <Route path="/teacher/fees" element={<FeesPage />} />
             <Route path="/teacher/risk" element={<RiskAnalysisPage />} />
+            <Route path="/teacher/interventions" element={<InterventionsPage />} />
+            <Route path="/teacher/reports" element={<ReportsPage />} />
           </Route>
         </Route>
       </Route>
-
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   )
