@@ -1,0 +1,73 @@
+@import 'tailwindcss';
+
+/*
+  Ustaad's Eye design tokens.
+  Warm paper background, deep teal for trust and calm, saffron for attention.
+  Risk colours always travel with an icon and a text label, never colour alone.
+*/
+@theme {
+  --font-sans: 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-brand-50: #f0f8f7;
+  --color-brand-100: #dff0ef;
+  --color-brand-200: #bde0de;
+  --color-brand-300: #8cc6c3;
+  --color-brand-400: #5aa9a6;
+  --color-brand-500: #2f8a88;
+  --color-brand-600: #237070;
+  --color-brand-700: #1a5a5a;
+  --color-brand-800: #134848;
+  --color-brand-900: #0e3b3d;
+
+  --color-saffron-50: #fff8e6;
+  --color-saffron-100: #feedbd;
+  --color-saffron-200: #fbdc85;
+  --color-saffron-300: #f5c445;
+  --color-saffron-400: #e9ae1f;
+  --color-saffron-500: #d99a12;
+  --color-saffron-600: #b97a0a;
+  --color-saffron-700: #94590b;
+
+  --color-paper: #faf6ee;
+  --color-paper-edge: #e8e0d0;
+  --color-ink: #1d2b2c;
+  --color-ink-muted: #566566;
+
+  --color-risk-low: #1e6b3f;
+  --color-risk-low-bg: #e3f3ea;
+  --color-risk-medium: #7a4a00;
+  --color-risk-medium-bg: #fdf0d0;
+  --color-risk-high: #9b2318;
+  --color-risk-high-bg: #fde6e3;
+}
+
+@layer base {
+  html {
+    font-size: 106.25%; /* 17px: comfortable reading size for everyone */
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Highly visible keyboard focus everywhere. */
+  :focus-visible {
+    outline: 3px solid var(--color-saffron-500);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

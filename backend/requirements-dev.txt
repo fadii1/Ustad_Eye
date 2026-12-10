@@ -1,0 +1,7 @@
+-r requirements.txt
+pytest==9.2.0
+pytest-cov==7.1.0
+ruff==0.17.6
+psycopg[binary]==3.3.9
+# Embedded PostgreSQL used by the database and integration tests (no Docker needed).
+pixeltable-pgserver==0.7.2

@@ -1,0 +1,36 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+.eggs/
+
+# Test tooling downloaded locally (PostgREST binary)
+backend/.tools/
+
+# ML training artifacts (may contain models trained on sensitive data)
+ml/artifacts/
+
+# Node
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Supabase local state
+supabase/.branches/
+supabase/.temp/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/

@@ -1,0 +1,4 @@
+# Install from the repository root:
+#   pip install -r ml/requirements-train.txt
+# The path is relative to the command's working directory (the repo root here).
+-e ./ml[train]

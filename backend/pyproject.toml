@@ -1,0 +1,32 @@
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+  "db: needs the embedded PostgreSQL started by the test fixtures",
+  "integration: needs embedded PostgreSQL and a PostgREST binary (see backend/README.md)",
+]
+filterwarnings = [
+  "ignore::DeprecationWarning:postgrest.*",
+  # Third-party notices that are not actionable in this project.
+  "ignore:The opentelemetry._logs module is deprecated:DeprecationWarning",
+  "ignore:Using `httpx` with `starlette.testclient`",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = [".tools"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "C4", "SIM"]
+ignore = [
+  "S101",  # assert is fine in tests
+  "B008",  # FastAPI Depends() in argument defaults is the documented pattern
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests: long fixture lines are readable, nested `with pytest.raises(...)` + role switching is the
+# clearest form, and test credentials are fake.
+"tests/**" = ["E501", "SIM117", "S105", "S106", "S608"]
+"scripts/**" = ["S105"]
