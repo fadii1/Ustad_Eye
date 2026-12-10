@@ -1,21 +1,125 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Download, FileBarChart2 } from 'lucide-react'
-import { Card, PageHeader } from '../components/ui/Layout'
-import { Button } from '../components/ui/Button'
+import { Button } from '../../components/ui/Button'
+import { Card, PageHeader } from '../../components/ui/Layout'
+import { toCsv } from '../../lib/csv'
 
-const reportData = {
-  'attendance-summary': { title: 'Attendance summary', description: 'Weekly attendance by grade. Demo values for presentation.', headers: ['Grade','Monday','Tuesday','Wednesday','Thursday','Friday','Weekly average'], rows: [['Grade 6','94%','92%','95%','93%','96%','94%'],['Grade 7','91%','89%','93%','92%','94%','92%'],['Grade 8','88%','90%','91%','87%','93%','90%'],['Grade 9','95%','94%','96%','92%','95%','94%']] },
-  'risk-summary': { title: 'Student support overview', description: 'Illustrative baseline risk categories. Not a validated prediction.', headers: ['Student','Grade','Attendance','Recent score','Fee status','Baseline level'], rows: [['Amina Yusuf','Grade 8','62%','48%','Current','High'],['Bilal Ahmed','Grade 7','71%','53%','Current','High'],['Maryam Noor','Grade 9','86%','68%','Overdue','Medium'],['Hassan Ali','Grade 6','90%','74%','Current','Low']] },
-  'fee-summary': { title: 'Fee collection summary', description: 'Example monthly collection and outstanding balances.', headers: ['Grade','Due (PKR)','Collected (PKR)','Outstanding (PKR)','Collection rate'], rows: [['Grade 6','520000','430000','90000','83%'],['Grade 7','610000','490000','120000','80%'],['Grade 8','570000','455000','115000','80%'],['Grade 9','640000','520000','120000','81%']] },
+const reports = {
+  attendance: {
+    title: 'Attendance summary',
+    description: 'Weekly attendance by grade. All figures below are illustrative demo values.',
+    headers: ['Grade', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Weekly average'],
+    rows: [
+      ['Grade 6', '94%', '92%', '95%', '93%', '96%', '94%'],
+      ['Grade 7', '91%', '89%', '93%', '92%', '94%', '92%'],
+      ['Grade 8', '88%', '90%', '91%', '87%', '93%', '90%'],
+      ['Grade 9', '95%', '94%', '96%', '92%', '95%', '94%'],
+    ],
+  },
+  academic: {
+    title: 'Academic progress',
+    description: 'Illustrative assessment averages by grade and subject.',
+    headers: ['Grade', 'Mathematics', 'English', 'Science', 'Assessments recorded'],
+    rows: [
+      ['Grade 6', '76%', '81%', '79%', '18'],
+      ['Grade 7', '72%', '78%', '75%', '21'],
+      ['Grade 8', '69%', '82%', '74%', '20'],
+      ['Grade 9', '80%', '84%', '81%', '17'],
+    ],
+  },
+  support: {
+    title: 'Student support overview',
+    description: 'Example baseline categories for staff review—not validated predictions.',
+    headers: ['Student', 'Grade', 'Attendance', 'Recent score', 'Fee status', 'Baseline level'],
+    rows: [
+      ['Amina Yusuf', 'Grade 8', '62%', '48%', 'Current', 'High'],
+      ['Bilal Ahmed', 'Grade 7', '71%', '53%', 'Current', 'High'],
+      ['Maryam Noor', 'Grade 9', '86%', '68%', 'Overdue', 'Medium'],
+      ['Hassan Ali', 'Grade 6', '90%', '74%', 'Current', 'Low'],
+    ],
+  },
+  fees: {
+    title: 'Fee collection summary',
+    description: 'Example monthly collection and outstanding balances (PKR).',
+    headers: ['Grade', 'Due (PKR)', 'Collected (PKR)', 'Outstanding (PKR)', 'Collection rate'],
+    rows: [
+      ['Grade 6', '520000', '430000', '90000', '83%'],
+      ['Grade 7', '610000', '490000', '120000', '80%'],
+      ['Grade 8', '570000', '455000', '115000', '80%'],
+      ['Grade 9', '640000', '520000', '120000', '81%'],
+    ],
+  },
 }
-function csvCell(value) { return `"${String(value).replaceAll('"','""')}"` }
+
 export default function ReportsPage() {
-  const [report, setReport] = useState('attendance-summary')
-  const data = reportData[report]
+  const [reportId, setReportId] = useState('attendance')
+  const [query, setQuery] = useState('')
+  const report = reports[reportId]
+  const visibleRows = useMemo(() => {
+    const normalized = query.trim().toLocaleLowerCase()
+    if (!normalized) return report.rows
+    return report.rows.filter((row) => row.some((value) => String(value).toLocaleLowerCase().includes(normalized)))
+  }, [query, report])
+
   function downloadCsv() {
-    const csv=[data.headers,...data.rows].map(row=>row.map(csvCell).join(',')).join('\r\n')
-    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}))
-    const link=document.createElement('a');link.href=url;link.download=`${report}.csv`;document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url)
+    const content = toCsv([report.headers, ...visibleRows])
+    const file = new Blob(['\uFEFF', content], { type: 'text/csv;charset=utf-8' })
+    const url = URL.createObjectURL(file)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `ustaads-eye-${reportId}-demo.csv`
+    link.hidden = true
+    document.body.append(link)
+    link.click()
+    link.remove()
+    window.setTimeout(() => URL.revokeObjectURL(url), 0)
   }
-  return <><PageHeader title="Reports" description="Explore attendance, student support and fee summaries." actions={<Button icon={Download} onClick={downloadCsv}>Export CSV</Button>}/><div className="mb-5 rounded-xl border border-saffron-200 bg-saffron-50 px-4 py-3 text-sm text-saffron-700"><strong>Demo reports:</strong> All rows shown here are fictional examples. Connect the reporting API before using real student data.</div><Card><div className="flex flex-wrap items-end justify-between gap-4"><div><label htmlFor="report-select" className="mb-1 block text-sm font-bold text-brand-900">Choose a report</label><select id="report-select" value={report} onChange={e=>setReport(e.target.value)} className="min-h-11 w-full rounded-lg border border-paper-edge bg-white px-3 sm:w-72"><option value="attendance-summary">Attendance summary</option><option value="risk-summary">Student support overview</option><option value="fee-summary">Fee collection summary</option></select></div><p className="text-sm text-ink-muted">Academic year 2025–2026 · Sample data</p></div></Card><Card className="mt-5 overflow-hidden !p-0"><div className="flex items-center gap-3 border-b border-paper-edge p-5"><span className="grid size-11 place-items-center rounded-xl bg-brand-50 text-brand-800"><FileBarChart2 aria-hidden="true" className="size-5"/></span><div><h2 className="text-lg font-bold text-brand-900">{data.title}</h2><p className="text-sm text-ink-muted">{data.description}</p></div></div><div className="overflow-x-auto"><table className="w-full min-w-[680px] text-left text-sm"><thead className="bg-paper text-xs uppercase tracking-wide text-ink-muted"><tr>{data.headers.map(header=><th key={header} scope="col" className="px-4 py-3 font-bold">{header}</th>)}</tr></thead><tbody className="divide-y divide-paper-edge">{data.rows.map((row,index)=><tr key={`${report}-${index}`} className="hover:bg-brand-50/50">{row.map((cell,col)=><td key={`${col}-${cell}`} className={`px-4 py-3 ${col===0?'font-semibold text-brand-900':''}`}>{cell}</td>)}</tr>)}</tbody></table></div><div className="border-t border-paper-edge p-4 text-xs text-ink-muted">For student support decisions, use these signals as prompts for a conversation—not as labels. Share reports only with authorized staff.</div></Card></>
+
+  return (
+    <>
+      <PageHeader
+        title="Reports"
+        description="Explore attendance, academic progress, student support and fee summaries."
+        actions={<Button icon={Download} onClick={downloadCsv}>Export CSV</Button>}
+      />
+      <div className="mb-5 rounded-xl border border-saffron-200 bg-saffron-50 px-4 py-3 text-sm text-saffron-700" role="note">
+        <strong>Demo reports:</strong> Every row is fictional sample data. Do not use these examples for student or school decisions.
+      </div>
+      <Card>
+        <div className="grid gap-4 sm:grid-cols-2 sm:items-end">
+          <div>
+            <label htmlFor="report-select" className="mb-1 block text-sm font-bold text-brand-900">Report type</label>
+            <select id="report-select" value={reportId} onChange={(event) => { setReportId(event.target.value); setQuery('') }} className="min-h-11 w-full rounded-lg border border-paper-edge bg-white px-3">
+              <option value="attendance">Attendance summary</option>
+              <option value="academic">Academic progress</option>
+              <option value="support">Student support overview</option>
+              <option value="fees">Fee collection summary</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="report-search" className="mb-1 block text-sm font-bold text-brand-900">Filter visible rows</label>
+            <input id="report-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search this report" className="min-h-11 w-full rounded-lg border border-paper-edge bg-white px-3" />
+          </div>
+        </div>
+        <p className="mt-3 text-sm text-ink-muted">Academic year 2025–2026 · Sample data</p>
+      </Card>
+      <Card className="mt-5 overflow-hidden !p-0">
+        <div className="flex items-center gap-3 border-b border-paper-edge p-5">
+          <span className="grid size-11 place-items-center rounded-xl bg-brand-50 text-brand-800"><FileBarChart2 aria-hidden="true" className="size-5" /></span>
+          <div><h2 className="text-lg font-bold text-brand-900">{report.title}</h2><p className="text-sm text-ink-muted">{report.description}</p></div>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[680px] text-left text-sm">
+            <caption className="sr-only">{report.title} — fictional demo data for academic year 2025–2026</caption>
+            <thead className="bg-paper text-xs uppercase tracking-wide text-ink-muted"><tr>{report.headers.map((header) => <th key={header} scope="col" className="px-4 py-3 font-bold">{header}</th>)}</tr></thead>
+            <tbody className="divide-y divide-paper-edge">
+              {visibleRows.map((row, index) => <tr key={`${reportId}-${index}`} className="hover:bg-brand-50/50">{row.map((cell, column) => <td key={`${column}-${cell}`} className={`px-4 py-3 ${column === 0 ? 'font-semibold text-brand-900' : ''}`}>{cell}</td>)}</tr>)}
+              {visibleRows.length === 0 && <tr><td colSpan={report.headers.length} className="px-4 py-10 text-center text-ink-muted">No rows match “{query}”. Clear the filter to see this report.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+        <div className="border-t border-paper-edge p-4 text-xs text-ink-muted">Only share student-level information with authorized staff. Baseline risk categories are prompts for human review, not diagnoses or proof of future outcomes.</div>
+      </Card>
+    </>
+  )
 }
