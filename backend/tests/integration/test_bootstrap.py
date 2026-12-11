@@ -72,3 +72,21 @@ def test_failure_rolls_back_the_new_school_and_login(service_db, fake_auth, db):
 
     assert fake_auth.deleted == [clash]
     assert db.execute("select count(*) as n from public.schools where code = 'GVS'").fetchone()["n"] == 0
+
+
+def test_public_signup_refuses_an_existing_school(service_db, fake_auth):
+    run(service_db, fake_auth, school_code="TAKEN", email="first@example.com")
+    with pytest.raises(ConflictError):
+        run(service_db, fake_auth, school_code="TAKEN", email="second@example.com", new_school_only=True)
+
+
+def test_register_school_endpoint_is_off_by_default(client):
+    body = {
+        "school_name": "Hill School",
+        "school_code": "HILL",
+        "full_name": "Sara Ali",
+        "email": "sara@example.com",
+        "password": "a-long-enough-password",
+    }
+    response = client.post("/api/v1/auth/register-school", json=body)
+    assert response.status_code == 403

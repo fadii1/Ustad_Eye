@@ -25,6 +25,7 @@ def bootstrap_admin(
     full_name: str,
     password: str,
     is_demo: bool = False,
+    new_school_only: bool = False,
 ) -> tuple[UUID, UUID]:
     """Create the school and an administrator. Returns (school_id, admin_user_id).
 
@@ -38,6 +39,8 @@ def bootstrap_admin(
         service_db.from_("schools").select("id").eq("code", school_code).limit(1).execute().data
     )
     created_school = False
+    if existing and new_school_only:
+        raise ConflictError(f"School code '{school_code}' is already taken. Choose another.")
     if existing:
         school_id = UUID(existing[0]["id"])
         admins = (

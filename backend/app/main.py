@@ -31,21 +31,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-        logger.info("Ustaad's Eye API starting (environment=%s)", settings.environment)
+        logger.info("Early Bell API starting (environment=%s)", settings.environment)
         yield
         close_http_client()
 
+    # API docs list every route; never publish them from production, even if ENABLE_DOCS is left on.
+    docs = settings.enable_docs and settings.environment != "production"
     app = FastAPI(
-        title="Ustaad's Eye API",
+        title="Early Bell API",
         version="0.1.0",
         description=(
             "AI-Based Dropout Risk Early Warning System.\n\n"
             "Sign in with Supabase Auth, then send the access token as `Authorization: Bearer <token>`. "
             "Use the **Authorize** button to try endpoints from this page."
         ),
-        docs_url="/docs" if settings.enable_docs else None,
-        redoc_url="/redoc" if settings.enable_docs else None,
-        openapi_url="/openapi.json" if settings.enable_docs else None,
+        docs_url="/docs" if docs else None,
+        redoc_url="/redoc" if docs else None,
+        openapi_url="/openapi.json" if docs else None,
         lifespan=lifespan,
     )
     # Everything that needs settings receives these exact settings (important for tests).

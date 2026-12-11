@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173"
     # Where invite and password-reset emails send people back to.
     frontend_url: str = "http://localhost:5173"
+    # Public "register your school" sign-up. Off unless set; each sign-up creates a school and its admin.
+    allow_school_signup: bool = False
 
     supabase_url: str
     supabase_anon_key: SecretStr
