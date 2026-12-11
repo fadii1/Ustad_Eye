@@ -1,49 +1,74 @@
 @import 'tailwindcss';
 
 /*
-  Ustaad's Eye design tokens.
-  Warm paper background, deep teal for trust and calm, saffron for attention.
+  Early Bell design tokens: "chalkboard".
+  Deep navy ink for authority, a marigold chalk accent, warm exercise-book paper.
   Risk colours always travel with an icon and a text label, never colour alone.
 */
 @theme {
-  --font-sans: 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+  --font-serif: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
 
-  --color-brand-50: #f0f8f7;
-  --color-brand-100: #dff0ef;
-  --color-brand-200: #bde0de;
-  --color-brand-300: #8cc6c3;
-  --color-brand-400: #5aa9a6;
-  --color-brand-500: #2f8a88;
-  --color-brand-600: #237070;
-  --color-brand-700: #1a5a5a;
-  --color-brand-800: #134848;
-  --color-brand-900: #0e3b3d;
+  --color-brand-50: oklch(96.5% 0.012 255);
+  --color-brand-100: oklch(92% 0.025 255);
+  --color-brand-200: oklch(84% 0.045 255);
+  --color-brand-300: oklch(74% 0.065 255);
+  --color-brand-400: oklch(62% 0.085 255);
+  --color-brand-500: oklch(52% 0.095 255);
+  --color-brand-600: oklch(44% 0.095 255);
+  --color-brand-700: oklch(37% 0.085 255);
+  --color-brand-800: oklch(30% 0.072 255);
+  --color-brand-900: oklch(23% 0.055 255);
 
-  --color-saffron-50: #fff8e6;
-  --color-saffron-100: #feedbd;
-  --color-saffron-200: #fbdc85;
-  --color-saffron-300: #f5c445;
-  --color-saffron-400: #e9ae1f;
-  --color-saffron-500: #d99a12;
-  --color-saffron-600: #b97a0a;
-  --color-saffron-700: #94590b;
+  --color-saffron-50: #fff6ec;
+  --color-saffron-100: #ffe7cf;
+  --color-saffron-200: #ffcb99;
+  --color-saffron-300: #ffab62;
+  --color-saffron-400: #f5883b;
+  --color-saffron-500: #d9661f;
+  --color-saffron-600: #b04f17;
+  --color-saffron-700: #873c14;
 
-  --color-paper: #faf6ee;
-  --color-paper-edge: #e8e0d0;
-  --color-ink: #1d2b2c;
-  --color-ink-muted: #566566;
+  --color-paper: #f4f0e6;
+  --color-paper-edge: #dcd3c1;
+  --color-sheet: #fbf9f3;
+  --color-rule-firm: var(--color-brand-800);
 
-  --color-risk-low: #1e6b3f;
-  --color-risk-low-bg: #e3f3ea;
-  --color-risk-medium: #7a4a00;
-  --color-risk-medium-bg: #fdf0d0;
-  --color-risk-high: #9b2318;
-  --color-risk-high-bg: #fde6e3;
+  /* Ledger surfaces: square corners, depth from rules, not shadows. */
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --radius-2xl: 2px;
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-md: none;
+  --font-num: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  --color-ink: oklch(20% 0.025 255);
+  --color-ink-muted: oklch(46% 0.02 255);
+
+  --color-risk-low: #2f6f3e;
+  --color-risk-low-bg: #e1efdc;
+  --color-risk-medium: #94600a;
+  --color-risk-medium-bg: #fbedc8;
+  --color-risk-high: #a4271c;
+  --color-risk-high-bg: #f9dfd9;
 }
 
 @layer base {
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   html {
-    font-size: 106.25%; /* 17px: comfortable reading size for everyone */
+    font-size: 100%;
+  }
+
+  ::selection {
+    background: var(--color-saffron-200);
+    color: var(--color-ink);
   }
 
   body {
@@ -52,6 +77,86 @@
     font-family: var(--font-sans);
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    letter-spacing: -0.015em;
+    font-optical-sizing: auto;
+    font-variation-settings: 'SOFT' 50;
+  }
+
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  thead th {
+    text-transform: none;
+    letter-spacing: 0;
+    border-bottom: 2px solid var(--color-rule-firm);
+  }
+
+  /*
+    Dropdown lists in the app's own style: sheet paper, navy text, a firm rule on top, square corners.
+    Uses the customizable <select> (Chrome and Edge 135+); other browsers keep their native list.
+  */
+  @supports (appearance: base-select) {
+    select,
+    ::picker(select) {
+      appearance: base-select;
+    }
+
+    select::picker-icon {
+      color: var(--color-brand-700);
+      transition: rotate 150ms ease-out;
+    }
+
+    select:open::picker-icon {
+      rotate: 180deg;
+    }
+
+    ::picker(select) {
+      margin-block: 4px;
+      padding: 4px 0;
+      border: 1px solid var(--color-paper-edge);
+      border-top: 2px solid var(--color-rule-firm);
+      border-radius: 2px;
+      background: var(--color-sheet);
+      box-shadow: 0 10px 24px -12px color-mix(in oklab, var(--color-brand-900) 40%, transparent);
+      max-height: 20rem;
+    }
+
+    select option {
+      padding: 0.625rem 0.875rem;
+      color: var(--color-ink);
+      font-family: var(--font-sans);
+      border-left: 3px solid transparent;
+    }
+
+    select option::checkmark {
+      display: none;
+    }
+
+    select option:hover,
+    select option:focus-visible {
+      background: var(--color-paper);
+      outline: none;
+    }
+
+    select option:checked {
+      background: var(--color-brand-50);
+      color: var(--color-brand-900);
+      font-weight: 700;
+      border-left-color: var(--color-saffron-500);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    select::picker-icon {
+      transition: none;
+    }
   }
 
   /* Highly visible keyboard focus everywhere. */

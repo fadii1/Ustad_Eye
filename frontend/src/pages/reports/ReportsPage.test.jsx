@@ -41,7 +41,7 @@ describe('ReportsPage', () => {
     await userEvent.click(screen.getByRole('button', { name: /export csv/i }))
     expect(createObjectURL).toHaveBeenCalledOnce()
     expect(click).toHaveBeenCalledOnce()
-    expect(document.querySelector('a[download="ustaads-eye-attendance-demo.csv"]')).toBeNull()
+    expect(document.querySelector('a[download="early-bell-attendance-demo.csv"]')).toBeNull()
     click.mockRestore()
     vi.unstubAllGlobals()
   })

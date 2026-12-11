@@ -1,0 +1,225 @@
+/* Hallmark v2.0.0 · theme: almanac (dealt 1/3, seed school-dropout-risk-early-3230·3a4bd19c·2026-12-11·r0), material kept, palette yields to the project's own green, saffron and paper · genre: editorial · shape: Workbench · job: sign in · nav: edge-aligned wordmark and one action · footer: one row of links under the firm rule · hero: Stage, head left, the register sheet right · signature: the risk register, each row with its plain-language reason */
+/* critique: the old page sold a school with invented counts and a form that sent nothing; this one shows the register itself and says plainly what the baseline does not claim. */
+/* waive 84: the live risk page needs a Supabase project and real student records; a capture would show private data, so the register is built with fictional sample rows labelled as such. */
+
+:root {
+  --le-paper: var(--color-paper);
+  --le-paper-2: #ebe5d6;
+  --le-sheet: #fbf9f3;
+  --le-ink: var(--color-brand-900);
+  --le-ink-2: var(--color-ink);
+  --le-muted: var(--color-ink-muted);
+  --le-rule: var(--color-paper-edge);
+  --le-rule-2: var(--color-brand-800);
+  --le-signal: var(--color-saffron-600);
+  --le-signal-2: var(--color-saffron-700);
+  --le-signal-ink: #fffaf2;
+  --le-focus: var(--color-saffron-500);
+  --le-high: var(--color-risk-high);
+  --le-medium: var(--color-risk-medium);
+  --le-low: var(--color-risk-low);
+  --le-font-display: var(--font-serif);
+  --le-font-body: var(--font-sans);
+  --le-font-num: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
+  --le-measure: 72rem;
+}
+
+.le {
+  background: var(--le-paper);
+  color: var(--le-ink-2);
+  font-family: var(--le-font-body);
+  font-size: 1.0625rem;
+}
+
+.le-wrap {
+  max-width: var(--le-measure);
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.le h1,
+.le h2,
+.le h3 {
+  font-family: var(--le-font-display);
+  color: var(--le-ink);
+  font-weight: 600;
+  line-height: 1.05;
+  overflow-wrap: break-word;
+  min-width: 0;
+  text-wrap: balance;
+}
+
+.le a:focus-visible,
+.le button:focus-visible {
+  outline: 3px solid var(--le-focus);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* nav */
+.le-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 1.25rem;
+  border-bottom: 1px solid var(--le-rule);
+}
+
+/* controls */
+.le-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.625rem 1.25rem;
+  border: 1px solid var(--le-ink);
+  border-radius: 2px;
+  font-weight: 700;
+  font-size: 0.9375rem;
+  color: var(--le-ink);
+  background: transparent;
+  text-decoration: none;
+  transition: background-color 120ms ease-out, color 120ms ease-out, border-color 120ms ease-out;
+}
+.le-btn:hover { background: var(--le-paper-2); }
+.le-btn:active { transform: translateY(1px); }
+.le-btn--primary {
+  background: var(--le-signal);
+  border-color: var(--le-signal);
+  color: var(--le-signal-ink);
+}
+.le-btn--primary:hover { background: var(--le-signal-2); border-color: var(--le-signal-2); }
+
+.le-link {
+  color: var(--le-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--le-signal);
+  text-underline-offset: 0.15em;
+  text-decoration-thickness: 1px;
+}
+.le-link:hover { text-decoration-thickness: 2px; }
+
+/* hero */
+.le-hero {
+  display: grid;
+  gap: 3rem;
+  align-items: center;
+  padding-block: clamp(2.5rem, 6vw, 4.5rem);
+}
+@media (min-width: 64rem) {
+  .le-hero { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+}
+.le-hero h1 {
+  font-size: clamp(2.75rem, 5.5vw, 4.5rem);
+  letter-spacing: -0.03em;
+  line-height: 0.98;
+}
+.le-lede {
+  margin-top: 1.25rem;
+  max-width: 30ch;
+  font-size: 1.1875rem;
+  color: var(--le-muted);
+}
+.le-actions { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+/* the sheet: the register */
+.le-sheet {
+  background: var(--le-sheet);
+  border-top: 2px solid var(--le-rule-2);
+  padding: 1.25rem 1.5rem 1rem;
+  min-width: 0;
+}
+.le-sheet-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding-bottom: 0.75rem;
+}
+.le-sheet-head h2 { font-size: 1.375rem; }
+.le-caption { font-size: 0.875rem; color: var(--le-muted); }
+
+.le-table { width: 100%; border-collapse: collapse; }
+.le-table th {
+  text-align: left;
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: var(--le-muted);
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  border-bottom: 2px solid var(--le-rule-2);
+}
+.le-table td {
+  padding: 0.75rem 0.75rem 0.75rem 0;
+  border-top: 1px solid var(--le-rule);
+  vertical-align: top;
+  font-size: 0.9375rem;
+}
+.le-num {
+  font-family: var(--le-font-num);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.le-table th.le-num { text-align: right; }
+.le-name { font-weight: 700; color: var(--le-ink); }
+.le-reason { color: var(--le-muted); font-size: 0.875rem; }
+.le-level { font-weight: 700; white-space: nowrap; }
+.le-level--high { color: var(--le-high); }
+.le-level--medium { color: var(--le-medium); }
+.le-level--low { color: var(--le-low); }
+.le-level--limited { color: var(--le-muted); font-weight: 400; font-style: italic; }
+.le-row--point td { background: var(--le-paper-2); }
+@media (max-width: 40rem) {
+  .le-hide-sm { display: none; }
+}
+
+/* sections */
+.le-section { padding-block: clamp(3.5rem, 8vw, 6rem); border-top: 1px solid var(--le-rule); }
+.le-section h2 { font-size: clamp(2rem, 3.6vw, 3rem); letter-spacing: -0.02em; max-width: 18ch; }
+
+.le-signals {
+  margin-top: 2.5rem;
+  display: grid;
+  gap: 0;
+  border-top: 2px solid var(--le-rule-2);
+}
+@media (min-width: 48rem) {
+  .le-signals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.le-signal {
+  padding: 1.5rem 1.5rem 1.5rem 0;
+  border-bottom: 1px solid var(--le-rule);
+}
+@media (min-width: 48rem) {
+  .le-signal { border-bottom: 0; }
+  .le-signal + .le-signal { border-left: 1px solid var(--le-rule); padding-left: 1.5rem; }
+}
+.le-signal h3 { font-size: 1.5rem; }
+.le-signal p { margin-top: 0.5rem; color: var(--le-muted); }
+
+/* the ink band */
+.le-band {
+  background: var(--le-ink);
+  color: var(--le-paper);
+  padding-block: clamp(3.5rem, 8vw, 6rem);
+}
+.le-band h2 { color: var(--le-paper); font-size: clamp(2rem, 3.6vw, 3rem); max-width: 16ch; letter-spacing: -0.02em; }
+.le-band-grid { display: grid; gap: 2.5rem; }
+@media (min-width: 64rem) {
+  .le-band-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+}
+.le-band ol { list-style: none; padding: 0; margin: 0; border-top: 2px solid var(--le-signal); }
+.le-band li { padding-block: 1rem; border-bottom: 1px solid color-mix(in oklab, var(--le-paper) 22%, transparent); }
+
+/* modules table */
+.le-modules { margin-top: 2.5rem; }
+.le-state--done { color: var(--le-low); font-weight: 700; }
+.le-state--next { color: var(--le-muted); }
+
+/* footer mast */
+.le-foot { border-top: 2px solid var(--le-rule-2); padding-block: 1.75rem 2.5rem; }
+.le-foot-links { margin-top: 1.25rem; display: flex; flex-wrap: wrap; gap: 1.5rem; font-size: 0.9375rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .le-btn { transition: none; }
+  .le-btn:active { transform: none; }
+}

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Download, FileBarChart2 } from 'lucide-react'
+import { Download, FileBarChart2, Info } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { Card, PageHeader } from '../../components/ui/Layout'
 import { toCsv } from '../../lib/csv'
@@ -67,7 +67,7 @@ export default function ReportsPage() {
     const url = URL.createObjectURL(file)
     const link = document.createElement('a')
     link.href = url
-    link.download = `ustaads-eye-${reportId}-demo.csv`
+    link.download = `early-bell-${reportId}-demo.csv`
     link.hidden = true
     document.body.append(link)
     link.click()
@@ -82,8 +82,9 @@ export default function ReportsPage() {
         description="Explore attendance, academic progress, student support and fee summaries."
         actions={<Button icon={Download} onClick={downloadCsv}>Export CSV</Button>}
       />
-      <div className="mb-5 rounded-xl border border-saffron-200 bg-saffron-50 px-4 py-3 text-sm text-saffron-700" role="note">
-        <strong>Demo reports:</strong> Every row is fictional sample data. Do not use these examples for student or school decisions.
+      <div className="mb-5 flex items-center gap-2 rounded-lg border border-paper-edge bg-white px-4 py-2.5 text-xs text-ink-muted" role="note">
+        <Info aria-hidden="true" className="size-4 shrink-0 text-brand-700" />
+        <span>Every row is fictional sample data. Do not use these examples for student or school decisions.</span>
       </div>
       <Card>
         <div className="grid gap-4 sm:grid-cols-2 sm:items-end">
@@ -111,7 +112,7 @@ export default function ReportsPage() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[680px] text-left text-sm">
             <caption className="sr-only">{report.title} — fictional demo data for academic year 2025–2026</caption>
-            <thead className="bg-paper text-xs uppercase tracking-wide text-ink-muted"><tr>{report.headers.map((header) => <th key={header} scope="col" className="px-4 py-3 font-bold">{header}</th>)}</tr></thead>
+            <thead className="bg-paper text-sm text-ink-muted"><tr>{report.headers.map((header) => <th key={header} scope="col" className="px-4 py-3 font-bold">{header}</th>)}</tr></thead>
             <tbody className="divide-y divide-paper-edge">
               {visibleRows.map((row, index) => <tr key={`${reportId}-${index}`} className="hover:bg-brand-50/50">{row.map((cell, column) => <td key={`${column}-${cell}`} className={`px-4 py-3 ${column === 0 ? 'font-semibold text-brand-900' : ''}`}>{cell}</td>)}</tr>)}
               {visibleRows.length === 0 && <tr><td colSpan={report.headers.length} className="px-4 py-10 text-center text-ink-muted">No rows match “{query}”. Clear the filter to see this report.</td></tr>}

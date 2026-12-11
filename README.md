@@ -1,4 +1,4 @@
-# Ustaad's Eye: AI-Based Dropout Risk Early Warning System
+# Early Bell (formerly Ustaad's Eye): AI-Based Dropout Risk Early Warning System
 
 A web app that helps schools spot students at risk of dropping out, using attendance, quiz and test scores, and fee payment status.
 

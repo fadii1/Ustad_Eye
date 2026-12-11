@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Eye, Pencil, Search, ShieldCheck, UserPlus, Users } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query'
+import { Eye, Pencil, Search, ShieldCheck, Upload, UserPlus, Users } from 'lucide-react'
 import { Alert } from '../../components/ui/Alert'
+import { BulkImportModal } from '../../components/ui/BulkImportModal'
 import { Button } from '../../components/ui/Button'
 import { SelectField, TextField } from '../../components/ui/Fields'
 import { Card, EmptyState, PageHeader } from '../../components/ui/Layout'
@@ -10,10 +12,13 @@ import { PageLoader } from '../../components/ui/Spinner'
 import { StudentStatusBadge } from '../../components/students/StatusBadge'
 import { StudentFormModal } from '../../components/students/StudentFormModal'
 import { StudentStatusDialog } from '../../components/students/StudentStatusDialog'
+import { studentsApi } from '../../api/students'
 import { useAllClasses } from '../../hooks/useClasses'
 import { useStudents } from '../../hooks/useStudents'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import { ApiError } from '../../lib/apiClient'
+import { describeImportError, mapWithLimit, normalizeDate } from '../../lib/spreadsheet'
+import { todayLocal } from '../../lib/dates'
 import { STATUS_OPTIONS } from '../../lib/studentOptions'
 
 const PAGE_SIZE = 20
@@ -27,7 +32,10 @@ export default function StudentsPage({ canManage }) {
   const [page, setPage] = useState(1)
   const search = useDebouncedValue(searchText.trim(), 300)
   const [formStudent, setFormStudent] = useState(undefined)
+  const [importOpen, setImportOpen] = useState(false)
+  const [importClassId, setImportClassId] = useState('')
   const [statusTarget, setStatusTarget] = useState(null)
+  const queryClient = useQueryClient()
 
   const classes = useAllClasses()
   const query = useStudents({
@@ -161,7 +169,18 @@ export default function StudentsPage({ canManage }) {
             ? 'Add students, assign them to classes and keep their details up to date.'
             : 'Students in the classes assigned to you.'
         }
-        actions={canManage && <Button icon={UserPlus} onClick={() => setFormStudent(null)}>Add student</Button>}
+        actions={
+          canManage && (
+            <>
+              <Button variant="secondary" icon={Upload} onClick={() => setImportOpen(true)}>
+                Import CSV / Excel
+              </Button>
+              <Button icon={UserPlus} onClick={() => setFormStudent(null)}>
+                Add student
+              </Button>
+            </>
+          )
+        }
       />
 
       <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_15rem_12rem]">
@@ -192,6 +211,96 @@ export default function StudentsPage({ canManage }) {
       {canManage && (
         <>
           <StudentFormModal open={formStudent !== undefined} student={formStudent ?? undefined} onClose={() => setFormStudent(undefined)} />
+          <BulkImportModal
+            open={importOpen}
+            onClose={() => setImportOpen(false)}
+            title="Import students from CSV / Excel"
+            description="Upload a class roster in CSV or Excel format to add multiple students at once."
+            templateFilename="students-template.csv"
+            templateHeaders={[
+              'full_name',
+              'gender',
+              'roll_number',
+              'guardian_name',
+              'guardian_phone',
+              'guardian_email',
+              'date_of_birth',
+              'enrollment_date',
+              'class_name',
+            ]}
+            templateSampleRows={[
+              ['Amina Yusuf', 'female', '8A-01', 'Fatima Yusuf', '03001234567', '', '2012-04-10', todayLocal(), 'Grade 8 - A'],
+              ['Bilal Ahmed', 'male', '8A-02', 'Nadia Ahmed', '03017654321', '', '2012-07-18', todayLocal(), 'Grade 8 - A'],
+            ]}
+            requiredColumns={['full_name', 'guardian_name', 'guardian_phone']}
+            onImport={async (rows, onProgress) => {
+              const classList = classes.data?.items ?? []
+              let imported = 0
+              const failed = []
+              // Several rows in flight at once; each is still its own request so one bad row never blocks the rest.
+              await mapWithLimit(rows, 8, async (row) => {
+                const fullName = (row.full_name || '').trim()
+                const guardianName = (row.guardian_name || '').trim()
+                const guardianPhone = (row.guardian_phone || '').trim()
+                if (!fullName || !guardianName || !guardianPhone) {
+                  failed.push({ row: row._rowNumber, message: 'full_name, guardian_name, and guardian_phone are required.' })
+                  return
+                }
+                const dateOfBirth = normalizeDate(row.date_of_birth)
+                const enrollmentDate = normalizeDate(row.enrollment_date)
+                if (dateOfBirth === null || enrollmentDate === null) {
+                  failed.push({ row: row._rowNumber, message: 'Dates must look like 2012-04-10 or 10/04/2012 (day/month/year).' })
+                  return
+                }
+                const genderRaw = (row.gender || '').trim().toLowerCase()
+                const gender = { f: 'female', female: 'female', girl: 'female', m: 'male', male: 'male', boy: 'male' }[genderRaw] ?? 'other'
+                let resolvedClassId = importClassId || null
+                if (!resolvedClassId && row.class_name) {
+                  const needle = row.class_name.trim().toLowerCase()
+                  const match = classList.find(
+                    (c) => c.label.toLowerCase() === needle || c.name.toLowerCase() === needle,
+                  )
+                  resolvedClassId = match?.id ?? null
+                }
+                try {
+                  await studentsApi.create({
+                    full_name: fullName,
+                    gender,
+                    date_of_birth: dateOfBirth || null,
+                    roll_number: (row.roll_number || '').trim() || null,
+                    class_id: resolvedClassId,
+                    guardian_name: guardianName,
+                    guardian_phone: guardianPhone,
+                    guardian_email: (row.guardian_email || '').trim() || null,
+                    enrollment_date: enrollmentDate || todayLocal(),
+                  })
+                  imported += 1
+                } catch (err) {
+                  failed.push({ row: row._rowNumber, message: describeImportError(err, 'Failed to create student.') })
+                }
+              }, onProgress)
+              failed.sort((a, b) => a.row - b.row)
+              if (imported > 0) {
+                queryClient.invalidateQueries({ queryKey: ['students'] })
+                queryClient.invalidateQueries({ queryKey: ['classes'] })
+              }
+              return { imported, failed }
+            }}
+          >
+            <SelectField
+              label="Assign all imported students to class (optional)"
+              value={importClassId}
+              onChange={(event) => setImportClassId(event.target.value)}
+              hint="Leave on Auto to match each row's class_name column."
+            >
+              <option value="">Auto (match class_name column or unassigned)</option>
+              {(classes.data?.items ?? []).map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.label} · {item.academic_year}
+                </option>
+              ))}
+            </SelectField>
+          </BulkImportModal>
           <StudentStatusDialog student={statusTarget} onClose={() => setStatusTarget(null)} />
         </>
       )}

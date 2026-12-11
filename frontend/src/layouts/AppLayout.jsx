@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import { KeyRound, LogOut, Menu, X } from 'lucide-react'
+import { Building2, KeyRound, LogOut, Menu, UserRound, X } from 'lucide-react'
 import { DemoBanner, Logo } from '../components/Brand'
 import { Button } from '../components/ui/Button'
 import { NAV_ITEMS, ROLE_LABELS } from '../config/navigation'
@@ -18,8 +18,10 @@ function NavLinks({ items, onNavigate }) {
             onClick={onNavigate}
             className={({ isActive }) =>
               cn(
-                'flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 font-semibold transition-colors',
-                isActive ? 'bg-white text-brand-900' : 'text-brand-100 hover:bg-brand-800',
+                'relative flex min-h-11 items-center gap-3 rounded-md px-3 py-2 font-semibold transition-colors',
+                isActive
+                  ? 'bg-white/[0.07] text-white before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-saffron-400 [&>svg]:text-saffron-300'
+                  : 'text-brand-200 hover:bg-white/5 hover:text-white',
               )
             }
           >
@@ -46,13 +48,13 @@ function SidebarContent({ profile, onNavigate, onSignOut, signingOut }) {
         <div className="px-1">
           <p className="truncate font-semibold text-white">{profile.full_name}</p>
           <p className="truncate text-sm text-brand-200">
-            {ROLE_LABELS[profile.role]} · {profile.school.name}
+            {ROLE_LABELS[profile.role]}, {profile.school.name}
           </p>
         </div>
         <NavLink
           to="/set-password"
           onClick={onNavigate}
-          className="flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 font-semibold text-brand-100 hover:bg-brand-800"
+          className="flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 font-semibold text-brand-200 hover:bg-white/5 hover:text-white"
         >
           <KeyRound aria-hidden="true" className="size-5" />
           Change password
@@ -120,10 +122,30 @@ export default function AppLayout() {
       </a>
 
       {/* Desktop sidebar */}
-      <aside className="hidden w-72 shrink-0 bg-brand-900 lg:sticky lg:top-0 lg:block lg:h-screen">{sidebar}</aside>
+      <aside className="hidden w-64 shrink-0 overflow-y-auto bg-brand-900 lg:sticky lg:top-0 lg:block lg:h-screen">{sidebar}</aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
         {profile.school.is_demo && <DemoBanner />}
+
+        {/* Desktop top bar */}
+        <header className="hidden h-14 items-center justify-between border-b border-paper-edge bg-paper/80 px-8 backdrop-blur lg:flex">
+          <div className="flex items-center gap-2 text-sm font-medium text-ink-muted">
+            <Building2 aria-hidden="true" className="size-4 text-brand-700" />
+            <span className="font-semibold text-ink">{profile.school.name}</span>
+          </div>
+          <div className="flex items-center gap-2.5 text-sm">
+            <span className="grid size-8 place-items-center rounded-md bg-brand-800 text-saffron-300">
+              <UserRound aria-hidden="true" className="size-4" />
+            </span>
+            <div className="leading-tight">
+              <p className="font-semibold text-ink">{profile.full_name}</p>
+              <p className="text-xs text-ink-muted">{ROLE_LABELS[profile.role]}</p>
+            </div>
+            <Button variant="secondary" size="sm" icon={LogOut} onClick={handleSignOut} loading={signingOut} className="ml-3">
+              Sign out
+            </Button>
+          </div>
+        </header>
 
         {/* Phone / tablet top bar */}
         <header className="flex items-center justify-between gap-3 bg-brand-900 px-4 py-2 lg:hidden">

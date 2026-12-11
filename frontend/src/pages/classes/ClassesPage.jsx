@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { BookOpen, Edit3, Eye, Trash2, UserPlus, Users } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query'
+import { BookOpen, Edit3, Eye, Trash2, Upload, UserPlus, Users } from 'lucide-react'
 import { Alert } from '../../components/ui/Alert'
+import { BulkImportModal } from '../../components/ui/BulkImportModal'
 import { Button } from '../../components/ui/Button'
 import { SelectField, TextField } from '../../components/ui/Fields'
 import { Card, EmptyState, PageHeader } from '../../components/ui/Layout'
@@ -10,9 +12,12 @@ import { Pagination } from '../../components/ui/Pagination'
 import { PageLoader } from '../../components/ui/Spinner'
 import { AssignTeachersDialog } from '../../components/classes/AssignTeachersDialog'
 import { ClassFormModal } from '../../components/classes/ClassFormModal'
+import { classesApi } from '../../api/classes'
 import { useClasses, useDeleteClass } from '../../hooks/useClasses'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
+import { currentAcademicYear } from '../../lib/academicYear'
 import { ApiError } from '../../lib/apiClient'
+import { describeImportError } from '../../lib/spreadsheet'
 
 const PAGE_SIZE = 20
 
@@ -25,9 +30,11 @@ export default function ClassesPage({ canManage }) {
   const search = useDebouncedValue(searchText.trim(), 300)
 
   const [formClass, setFormClass] = useState(undefined)
+  const [importOpen, setImportOpen] = useState(false)
   const [assignClass, setAssignClass] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [actionError, setActionError] = useState(null)
+  const queryClient = useQueryClient()
   const deleteClass = useDeleteClass()
 
   const query = useClasses({
@@ -170,7 +177,16 @@ export default function ClassesPage({ canManage }) {
             ? 'Add each class and section, assign its teachers, and manage its student list.'
             : 'These are the classes assigned to you, and the students in them.'
         }
-        actions={canManage && <Button onClick={() => setFormClass(null)}>Add class</Button>}
+        actions={
+          canManage && (
+            <>
+              <Button variant="secondary" icon={Upload} onClick={() => setImportOpen(true)}>
+                Import CSV / Excel
+              </Button>
+              <Button onClick={() => setFormClass(null)}>Add class</Button>
+            </>
+          )
+        }
       />
 
       {actionError && <div className="mb-4"><Alert tone="error">{actionError}</Alert></div>}
@@ -196,6 +212,42 @@ export default function ClassesPage({ canManage }) {
       {canManage && (
         <>
           <ClassFormModal open={formClass !== undefined} classItem={formClass ?? undefined} onClose={() => setFormClass(undefined)} />
+          <BulkImportModal
+            open={importOpen}
+            onClose={() => setImportOpen(false)}
+            title="Import classes from CSV / Excel"
+            description="Upload a spreadsheet to create multiple classes and sections at once."
+            templateFilename="classes-template.csv"
+            templateHeaders={['name', 'section', 'academic_year']}
+            templateSampleRows={[
+              ['Grade 8', 'A', currentAcademicYear()],
+              ['Grade 8', 'B', currentAcademicYear()],
+            ]}
+            requiredColumns={['name']}
+            onImport={async (rows) => {
+              let imported = 0
+              const failed = []
+              for (const row of rows) {
+                const name = (row.name || '').trim()
+                if (!name) {
+                  failed.push({ row: row._rowNumber, message: 'Missing class name.' })
+                  continue
+                }
+                try {
+                  await classesApi.create({
+                    name,
+                    section: (row.section || '').trim() || null,
+                    academic_year: (row.academic_year || '').trim() || currentAcademicYear(),
+                  })
+                  imported += 1
+                } catch (err) {
+                  failed.push({ row: row._rowNumber, message: describeImportError(err, 'Failed to create class.') })
+                }
+              }
+              if (imported > 0) queryClient.invalidateQueries({ queryKey: ['classes'] })
+              return { imported, failed }
+            }}
+          />
           <AssignTeachersDialog classItem={assignClass} onClose={() => setAssignClass(null)} />
           <ConfirmDialog
             open={Boolean(deleteTarget)}

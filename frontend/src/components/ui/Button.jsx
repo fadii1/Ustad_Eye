@@ -3,11 +3,11 @@ import { Spinner } from './Spinner'
 
 const VARIANTS = {
   primary:
-    'bg-brand-800 text-white hover:bg-brand-900 disabled:bg-brand-800/50 disabled:cursor-not-allowed',
+    'bg-brand-800 text-paper shadow-[inset_0_-2px_0_var(--color-brand-900)] hover:bg-brand-900 disabled:bg-brand-800/50 disabled:cursor-not-allowed',
   secondary:
-    'bg-white text-brand-900 border border-brand-300 hover:bg-brand-50 disabled:text-ink-muted disabled:cursor-not-allowed',
+    'bg-paper text-brand-900 border border-brand-800/30 hover:border-brand-800 hover:bg-brand-50 disabled:text-ink-muted disabled:cursor-not-allowed',
   danger:
-    'bg-risk-high text-white hover:bg-[#7d1c13] disabled:bg-risk-high/50 disabled:cursor-not-allowed',
+    'bg-risk-high text-white hover:brightness-90 disabled:bg-risk-high/50 disabled:cursor-not-allowed',
   ghost: 'text-brand-800 hover:bg-brand-100 disabled:text-ink-muted disabled:cursor-not-allowed',
 }
 
@@ -34,7 +34,7 @@ export function Button({
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors',
+        'inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-[background-color,border-color,color,filter] active:translate-y-px',
         VARIANTS[variant],
         SIZES[size],
         className,

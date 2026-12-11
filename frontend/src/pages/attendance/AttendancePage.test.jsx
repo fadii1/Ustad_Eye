@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { screen, within, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { classesApi } from '../../api/classes'
 import { attendanceApi } from '../../api/records'
@@ -51,6 +51,9 @@ beforeEach(() => {
 
 const show = () => renderWithProviders(<AttendancePage />, { auth: { profile: teacherProfile } })
 
+// The status control is a radio group; its checked radio holds the value.
+const checkedStatus = (name) => within(screen.getByRole('group', { name })).getByRole('radio', { checked: true })
+
 describe('AttendancePage', () => {
   it('loads a class roll and shows the summary', async () => {
     show()
@@ -66,14 +69,14 @@ describe('AttendancePage', () => {
     show()
     expect(await screen.findByText(/this day has not been marked yet/i)).toBeInTheDocument()
     expect(screen.getByText(/starts as Present/i)).toBeInTheDocument()
-    expect(screen.getByLabelText(/attendance for ali hassan/i)).toHaveValue('present')
+    expect(checkedStatus(/attendance for ali hassan/i).value).toBe('present')
   })
 
   it('saves changed attendance with remarks', async () => {
     attendanceApi.roll.mockResolvedValueOnce(roll).mockResolvedValue(savedRoll)
     show()
     await screen.findByText('Ali Hassan')
-    await userEvent.selectOptions(screen.getByLabelText(/attendance for ali hassan/i), 'absent')
+    await userEvent.click(within(screen.getByRole('group', { name: /attendance for ali hassan/i })).getByRole('radio', { name: 'Absent' }))
     await userEvent.type(screen.getByLabelText(/remarks for ali hassan/i), 'Sick')
     await userEvent.click(screen.getByRole('button', { name: /save attendance/i }))
     await waitFor(() => expect(attendanceApi.save).toHaveBeenCalledWith({
@@ -97,8 +100,8 @@ describe('AttendancePage', () => {
     show()
     await screen.findByText('Ali Hassan')
     await userEvent.click(screen.getByRole('button', { name: /mark all present/i }))
-    expect(screen.getByLabelText(/attendance for ali hassan/i)).toHaveValue('present')
-    expect(screen.getByLabelText(/attendance for bina tariq/i)).toHaveValue('present')
+    expect(checkedStatus(/attendance for ali hassan/i).value).toBe('present')
+    expect(checkedStatus(/attendance for bina tariq/i).value).toBe('present')
   })
 
   it('disables saving when every student is already marked and nothing changed', async () => {
@@ -123,10 +126,10 @@ describe('AttendancePage', () => {
     attendanceApi.save.mockRejectedValue(new ApiError('The student is not in this class.', { status: 422 }))
     show()
     await screen.findByText('Ali Hassan')
-    await userEvent.selectOptions(screen.getByLabelText(/attendance for ali hassan/i), 'absent')
+    await userEvent.click(within(screen.getByRole('group', { name: /attendance for ali hassan/i })).getByRole('radio', { name: 'Absent' }))
     await userEvent.click(screen.getByRole('button', { name: /save attendance/i }))
     expect(await screen.findByText(/not in this class/i)).toBeInTheDocument()
-    expect(screen.getByLabelText(/attendance for ali hassan/i)).toHaveValue('absent')
+    expect(checkedStatus(/attendance for ali hassan/i).value).toBe('absent')
   })
 
   it('handles classes with no students', async () => {

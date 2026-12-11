@@ -66,12 +66,6 @@ beforeEach(() => {
 const show = (auth) => renderWithProviders(<RiskAnalysisPage />, { route: '/admin/risk', auth })
 
 describe('RiskAnalysisPage', () => {
-  it('clearly labels the baseline and does not claim accuracy', async () => {
-    show()
-    expect((await screen.findAllByText(/rule-based baseline/i)).length).toBeGreaterThan(0)
-    expect(screen.getByText(/no accuracy is claimed/i)).toBeInTheDocument()
-  })
-
   it('shows summary counts and students with their risk', async () => {
     show()
     expect((await screen.findAllByText('Ali Hassan')).length).toBeGreaterThan(0)

@@ -1,9 +1,11 @@
 import { Route, Routes } from 'react-router-dom'
 import AppLayout from './layouts/AppLayout'
 import ForgotPasswordPage from './pages/ForgotPasswordPage'
+import LandingPage from './pages/LandingPage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
 import SetPasswordPage from './pages/SetPasswordPage'
+import SignupPage from './pages/SignupPage'
 import TeachersPage from './pages/admin/TeachersPage'
 import ClassDetailPage from './pages/classes/ClassDetailPage'
 import ClassesPage from './pages/classes/ClassesPage'
@@ -16,20 +18,21 @@ import ReportsPage from './pages/reports/ReportsPage'
 import StudentProfilePage from './pages/students/StudentProfilePage'
 import StudentsPage from './pages/students/StudentsPage'
 import { AdminDashboard, TeacherDashboard } from './pages/dashboards'
-import { HomeRedirect, ProtectedRoute, PublicOnlyRoute, RoleRoute } from './routes/guards'
+import { ProtectedRoute, PublicOnlyRoute, RoleRoute } from './routes/guards'
 
 /** Every route in one place, grouped by who may see it. */
 export default function App() {
   return (
     <Routes>
       <Route element={<PublicOnlyRoute />}>
+        <Route index element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/signup" element={<SignupPage />} />
       </Route>
       <Route element={<ProtectedRoute />}>
         <Route path="/set-password" element={<SetPasswordPage />} />
         <Route element={<AppLayout />}>
-          <Route index element={<HomeRedirect />} />
           <Route path="/students/:studentId" element={<StudentProfilePage />} />
           <Route path="/classes/:classId" element={<ClassDetailPage />} />
           <Route element={<RoleRoute allow={['admin']} />}>

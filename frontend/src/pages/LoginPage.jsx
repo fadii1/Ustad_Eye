@@ -46,9 +46,14 @@ export default function LoginPage() {
       title="Sign in"
       subtitle="Use the email and password given to you by your school."
       footer={
-        <Link to="/forgot-password" className="font-semibold text-brand-700 underline underline-offset-4">
-          Forgot your password?
-        </Link>
+        <span className="flex flex-wrap justify-center gap-x-5 gap-y-2">
+          <Link to="/forgot-password" className="font-semibold text-brand-700 underline underline-offset-4">
+            Forgot your password?
+          </Link>
+          <Link to="/signup" className="font-semibold text-brand-700 underline underline-offset-4">
+            Register a new school
+          </Link>
+        </span>
       }
     >
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">

@@ -10,9 +10,8 @@ import { Pagination } from '../../components/ui/Pagination'
 import { PageLoader } from '../../components/ui/Spinner'
 import { DataBadge, RiskBadge } from '../../components/risk/RiskBadge'
 import { RiskExplanation } from '../../components/risk/RiskExplanation'
-import { RiskModelNotice } from '../../components/risk/RiskModelNotice'
 import { useAllClasses } from '../../hooks/useClasses'
-import { useRecalculateStudent, useRecalculateVisible, useRiskModel, useRiskStudents, useRiskSummary } from '../../hooks/useRisk'
+import { useRecalculateStudent, useRecalculateVisible, useRiskStudents, useRiskSummary } from '../../hooks/useRisk'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import { ApiError } from '../../lib/apiClient'
 import { formatDate } from '../../lib/dates'
@@ -51,7 +50,6 @@ export default function RiskAnalysisPage() {
 
   const debounced = useDebouncedValue(search.trim(), 300)
   const classes = useAllClasses()
-  const model = useRiskModel()
   const summary = useRiskSummary({ class_id: classFilter === 'all' ? undefined : classFilter })
   const recalcAll = useRecalculateVisible()
   const recalcOne = useRecalculateStudent()
@@ -197,7 +195,6 @@ export default function RiskAnalysisPage() {
           </Button>
         }
       />
-      <RiskModelNotice model={model.data} className="mb-5" />
       {actionError && <div className="mb-4"><Alert tone="error">{actionError}</Alert></div>}
       {result && (
         <div className="mb-4">

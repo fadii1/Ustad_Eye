@@ -46,8 +46,10 @@ describe('FeesPage', () => {
     show()
     expect((await screen.findAllByText('Ali Hassan')).length).toBeGreaterThan(0)
     expect(screen.getAllByText('Pending').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('2026-12').length).toBeGreaterThan(0)
-    expect(screen.getAllByText(/5,000 \/ 2,000/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/Dec 2026/).length).toBeGreaterThan(0)
+    // Due, paid and balance each sit in their own figure column now.
+    expect(screen.getAllByText('5,000').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('2,000').length).toBeGreaterThan(0)
     expect(screen.getAllByText('3,000').length).toBeGreaterThan(0)
   })
 
@@ -56,7 +58,7 @@ describe('FeesPage', () => {
     await screen.findAllByText('Ali Hassan')
     await userEvent.selectOptions(screen.getByLabelText(/^class$/i), 'c1')
     await waitFor(() => expect(feesApi.list).toHaveBeenLastCalledWith(expect.objectContaining({ class_id: 'c1' }), expect.anything()))
-    await userEvent.selectOptions(screen.getByLabelText(/^status$/i), 'overdue')
+    await userEvent.click(screen.getByRole('radio', { name: 'Overdue' }))
     await waitFor(() => expect(feesApi.list).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'overdue' }), expect.anything()))
     const month = screen.getByLabelText(/^month$/i)
     await userEvent.type(month, '2026-12')
