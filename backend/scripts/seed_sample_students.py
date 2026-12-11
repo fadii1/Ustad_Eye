@@ -22,7 +22,8 @@ from app.services.risk import RiskService
 
 CLASS_NAME = "Sample risk test"
 
-# name, gender, attendance rate (older 15 days -> last 15 days), score % range, overdue fee months, days of history
+# name, gender, attendance rate (older 15 days, last 15 days), score % range,
+# overdue fee months, days of history
 PROFILES = [
     ("Ayesha Raza", "female", (0.92, 0.45), (25, 40), 3, 45),
     ("Bilal Khan", "male", (0.85, 0.55), (30, 45), 2, 45),
@@ -159,7 +160,8 @@ def seed(db, service_db, school_id: str, admin_id: str) -> None:
     for sid, profile in zip(ids, PROFILES, strict=True):
         result = service.recalculate(UUID(sid))
         print(
-            f"  {profile[0]:<15} {result.risk_level:<7} score {result.risk_score:.2f}  {result.data_sufficiency}"
+            f"  {profile[0]:<15} {result.risk_level:<7} "
+            f"score {result.risk_score:.2f}  {result.data_sufficiency}"
         )
 
 
