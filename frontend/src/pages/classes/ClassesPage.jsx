@@ -1,3 +1,4 @@
+import { ChooseClasses } from '../../components/classes/ChooseClasses'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
@@ -84,7 +85,7 @@ export default function ClassesPage({ canManage }) {
       </EmptyState>
     ) : (
       <EmptyState icon={BookOpen} title="No classes assigned to you yet">
-        Ask your administrator to assign you to the classes you teach.
+        Choose the classes you teach above, or ask your administrator to assign them.
       </EmptyState>
     )
   } else {
@@ -175,7 +176,7 @@ export default function ClassesPage({ canManage }) {
         description={
           canManage
             ? 'Add each class and section, assign its teachers, and manage its student list.'
-            : 'These are the classes assigned to you, and the students in them.'
+            : 'Choose the classes you teach, then mark their attendance, scores and fees.'
         }
         actions={
           canManage && (
@@ -188,6 +189,8 @@ export default function ClassesPage({ canManage }) {
           )
         }
       />
+
+      {!canManage && <ChooseClasses />}
 
       {actionError && <div className="mb-4"><Alert tone="error">{actionError}</Alert></div>}
 

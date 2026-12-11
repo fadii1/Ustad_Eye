@@ -227,8 +227,20 @@ export default function AttendancePage() {
       </div>
 
       {!activeClass ? (
-        <EmptyState icon={CalendarCheck} title="No class to mark">
-          {classes.isPending ? 'Loading your classes…' : 'Ask your administrator to create classes and assign them to you.'}
+        <EmptyState
+          icon={CalendarCheck}
+          title="No class to mark"
+          action={
+            profile?.role === 'teacher' && !classes.isPending ? (
+              <Link to="/teacher/classes" className="font-semibold text-brand-700 underline underline-offset-4">Choose your classes</Link>
+            ) : null
+          }
+        >
+          {classes.isPending
+            ? 'Loading your classes…'
+            : profile?.role === 'teacher'
+              ? 'Pick the classes you teach on My classes, then come back to mark attendance.'
+              : 'Create a class first, then come back to mark attendance.'}
         </EmptyState>
       ) : roll.isPending ? (
         <PageLoader label="Loading the class list…" />

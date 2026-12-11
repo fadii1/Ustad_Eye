@@ -108,3 +108,14 @@ def parse_embedded_count(value: Any) -> int:
     if isinstance(value, dict):
         return int(value.get("count", 0))
     return 0
+
+
+class ClassOption(BaseModel):
+    """A class a teacher may choose. Names only, never students."""
+
+    id: UUID
+    name: str
+    section: str | None
+    academic_year: str
+    label: str
+    mine: bool

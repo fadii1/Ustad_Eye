@@ -3,15 +3,19 @@ from __future__ import annotations
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Response, status
+from postgrest import SyncPostgrestClient
 
-from app.api.deps import get_admin_class_service, get_class_service
+from app.api.deps import get_admin_class_service, get_class_service, get_user_db, require_teacher
+from app.core.errors import NotFoundError
 from app.schemas.classes import (
     ClassCreate,
+    ClassOption,
     ClassOut,
     ClassPage,
     ClassUpdate,
     TeacherAssignment,
     TeacherClassAssignment,
+    class_label,
 )
 from app.schemas.common import COMMON_ERRORS, PageParams
 from app.schemas.students import StudentPage
@@ -29,6 +33,41 @@ def list_classes(
 ) -> ClassPage:
     items, total = service.list(search=search, academic_year=academic_year, page=page)
     return ClassPage(items=items, total=total, page=page.page, page_size=page.page_size)
+
+
+@router.get(
+    "/options",
+    response_model=list[ClassOption],
+    summary="Every class in the school, marked if you teach it (teachers)",
+    dependencies=[Depends(require_teacher)],
+)
+def class_options(db: SyncPostgrestClient = Depends(get_user_db)) -> list[ClassOption]:
+    rows = db.rpc("class_options", {}).execute().data or []
+    return [ClassOption(**row, label=class_label(row["name"], row["section"])) for row in rows]
+
+
+@router.post(
+    "/{class_id}/join",
+    response_model=list[ClassOption],
+    summary="Add yourself as a teacher of this class",
+    dependencies=[Depends(require_teacher)],
+)
+def join_class(class_id: UUID, db: SyncPostgrestClient = Depends(get_user_db)) -> list[ClassOption]:
+    if not any(row["id"] == str(class_id) for row in db.rpc("class_options", {}).execute().data or []):
+        raise NotFoundError("Class not found.")
+    db.rpc("join_class", {"target_class": str(class_id)}).execute()
+    return class_options(db)
+
+
+@router.delete(
+    "/{class_id}/join",
+    response_model=list[ClassOption],
+    summary="Stop teaching this class",
+    dependencies=[Depends(require_teacher)],
+)
+def leave_class(class_id: UUID, db: SyncPostgrestClient = Depends(get_user_db)) -> list[ClassOption]:
+    db.rpc("leave_class", {"target_class": str(class_id)}).execute()
+    return class_options(db)
 
 
 @router.post(

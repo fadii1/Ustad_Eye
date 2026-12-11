@@ -127,6 +127,7 @@ def require_role(*allowed: Role) -> Callable[[CurrentUser], CurrentUser]:
 
 
 require_admin = require_role("admin")
+require_teacher = require_role("teacher")
 require_staff = require_role("admin", "teacher")
 
 
