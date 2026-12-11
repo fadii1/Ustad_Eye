@@ -10,8 +10,8 @@ const HIGHLIGHTS = [
 /** Frame for sign-in, forgot-password and set-password screens. */
 export function AuthShell({ title, subtitle, children, footer }) {
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <aside className="hidden flex-col justify-between bg-brand-900 p-10 text-white lg:flex">
+    <div className="min-h-screen lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start">
+      <aside className="hidden flex-col justify-between bg-brand-900 p-10 text-white lg:sticky lg:top-0 lg:flex lg:h-screen">
         <Logo />
         <div className="max-w-md space-y-6">
           <div>
