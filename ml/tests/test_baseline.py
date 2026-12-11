@@ -119,4 +119,11 @@ def test_medium_threshold():
     )
     result = BaselineRiskEngine().predict(features)
     assert result.risk_level == "medium"
-    assert 0.35 <= result.risk_score < 0.65
+    assert 0.35 <= result.risk_score < 0.80
+
+
+def test_score_between_old_and_new_high_cutoff_is_medium():
+    """0.65 to 0.80 used to be High; without a severe signal it is now Medium."""
+    from ustaad_ml.baseline import BASELINE_CONFIG
+
+    assert BASELINE_CONFIG["level_thresholds"] == {"medium": 0.35, "high": 0.80}

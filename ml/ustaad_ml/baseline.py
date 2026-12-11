@@ -20,7 +20,7 @@ BASELINE_CONFIG: dict[str, Any] = {
         "starting points, not values learned from student outcomes."
     ),
     "weights": {"attendance": 0.4, "academic": 0.4, "fees": 0.2},
-    "level_thresholds": {"medium": 0.35, "high": 0.65},
+    "level_thresholds": {"medium": 0.35, "high": 0.80},
     "attendance": {
         "very_low_below": 60,
         "warning_below": 75,
