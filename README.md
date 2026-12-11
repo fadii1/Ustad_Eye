@@ -1,39 +1,51 @@
-# Early Bell (formerly Ustaad's Eye): AI-Based Dropout Risk Early Warning System
+<p align="center"><img src="frontend/public/favicon.svg" width="56" alt=""></p>
 
-A web app that helps schools spot students at risk of dropping out, using attendance, quiz and test scores, and fee payment status.
+<h1 align="center">Early Bell</h1>
 
-**Stack:** React (Vite, Tailwind) · FastAPI · Supabase (PostgreSQL, Auth, Row Level Security) · scikit-learn (later module)
+<p align="center"><b>See who is slipping before they leave.</b><br>
+A dropout early-warning system for schools: attendance, scores and fees read together, with a plain reason for every flag.</p>
 
-**Status:** Modules 1-4 of 7 (Foundation, Authentication, Student Management, Academic Data and Risk Prediction) are built. See [docs/PLAN.md](docs/PLAN.md) for the full design and roadmap.
+<p align="center"><img src="docs/screenshots/landing.png" alt="Early Bell landing page" width="900"></p>
+
+**Stack:** React 19 (Vite, Tailwind 4), FastAPI, Supabase (PostgreSQL, Auth, Row Level Security). Formerly *Ustaad's Eye*.
+
+## Screenshots
+
+| Register a school | Sign in |
+|---|---|
+| <img src="docs/screenshots/signup.png" alt="Register your school form" width="440"> | <img src="docs/screenshots/login.png" alt="Sign in page" width="440"> |
+
+<details>
+<summary>Full landing page</summary>
+<img src="docs/screenshots/landing-full.png" alt="Full landing page" width="900">
+</details>
+
+## Modules
 
 | Module | State |
 |--------|-------|
-| 1. Foundation and Authentication | Done |
-| 2. Student Management | Done |
-| 3. Academic Data (attendance, scores, fees) | Done |
-| 4. AI Risk Prediction | Done (transparent baseline; no trained-accuracy claim) |
-| 5. Dashboards | Not started |
-| 6. Intervention System | Not started |
-| 7. Reports and Hardening | Not started |
+| 1. Foundation and authentication (admin and teacher roles, school sign-up) | Done |
+| 2. Student and class management | Done |
+| 3. Academic data: attendance, scores, fees, CSV and Excel import | Done |
+| 4. Risk prediction (transparent baseline with reasons; no accuracy claim) | Done |
+| 5. Dashboards (live counts and high-risk list) | Done |
+| 6. Interventions (queue from real at-risk students; statuses saved per device for now) | Partial |
+| 7. Reports and hardening | Partial |
+
+See [docs/PLAN.md](docs/PLAN.md) for the full design and roadmap.
 
 ## What works today
 
-- Sign in and out with Supabase Auth, forgot-password, choosing a new password after an invite or temporary password.
-- Two roles, **administrator** and **teacher**, enforced in the database (RLS), in the API and in the page routes.
-- Administrators create, edit, deactivate and reactivate teacher accounts, and reset passwords.
-- Classes and sections: create, edit, delete, assign teachers and view rosters.
-- Students: add, edit, search and filter, assign to a class, change enrollment status (active, dropped out, transferred, graduated) or delete. Student profile pages show personal, guardian, class and record summaries.
-- Daily attendance: mark a whole class present/absent/late/excused, correct a saved day and view student history. Late counts as present; excused days do not affect the percentage.
-- Quiz and test scores: individual entry, whole-class entry, corrections, filters and per-student averages.
-- Fees: add one record or generate a month for a class; record partial/full payments. Paid, pending and overdue status is derived from amounts and due dates, including when time passes.
-- Risk analysis: a transparent baseline scores attendance, academic and fee signals, with a plain-language explanation for every prediction. It is clearly labeled as a baseline and claims no accuracy.
-- Risk page: Low/Medium/High counts, filters, per-student recalculation and recalculating all visible active students. Limited data is shown as a provisional state instead of being treated as low risk.
-- Prediction history is stored so changes can be reviewed later. A model registry prevents synthetic models from being activated and prevents a baseline from having accuracy metrics.
-- Teachers see only assigned classes and their students. Student/class management is read-only for teachers; they can record attendance, scores, fees and recalculate risk. Only administrators can delete academic records.
-- A flagged demo school shows a permanent "DEMO DATA" banner.
-- Responsive layout (desktop sidebar, phone menu), keyboard and screen-reader friendly dialogs and forms.
-
-Analytics dashboards, intervention alerts and reports are **not built yet**. The dashboard pages are navigation pages and make no statistical claims. The risk page uses a deterministic baseline; it does not display a trained-model accuracy.
+- **Accounts:** register a new school (its first admin), sign in and out, forgot password, forced password change after an invite. Two roles, **administrator** and **teacher**, enforced in the database (RLS), the API and the page routes.
+- **Teachers and classes:** admins create, deactivate and reset teacher accounts; create classes, assign teachers and view rosters.
+- **Students:** add, edit, search, filter, change enrollment status, and bulk import from CSV or Excel (1,000+ rows, with progress).
+- **Attendance:** one-tap present, absent, late or excused per student; correct a saved day; import a day from a file. Late counts as present; excused days leave the percentage alone.
+- **Scores:** single entry, whole-class entry and file import, with per-student averages.
+- **Fees:** generate a month for a class, record partial or full payments; paid, pending and overdue are worked out from amounts and due dates.
+- **Imports:** missing columns are named before upload, common header spellings are accepted (`roll`, `dob`, `class`...), dates may be day-first, and every failed row says why.
+- **Risk:** a transparent baseline scores attendance, academic and fee signals and explains each flag in plain words. Students with too little data are marked provisional, never quietly low.
+- **Dashboard and interventions:** live student, class and risk counts; a follow-up queue of high and medium risk students with reasons and a guardian message draft.
+- Teachers see only their assigned classes. Responsive layout, keyboard and screen-reader friendly.
 
 ## Folder map
 
@@ -97,7 +109,7 @@ Copy-Item .env.example .env.local     # then edit .env.local
 npm run dev
 ```
 
-Open http://localhost:5173 and sign in as the administrator. If `.env.local` is missing or incomplete, the app shows a "Setup needed" page listing what to fill in.
+Open http://localhost:5173 and sign in as the administrator (or register a school when `ALLOW_SCHOOL_SIGNUP=true`). If `.env.local` is missing or incomplete, the app shows a "Setup needed" page listing what to fill in.
 
 ## Try Module 1
 
