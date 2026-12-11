@@ -20,16 +20,17 @@ def test_windows_and_late_excused_rules():
         attendance(-1, "present"),
         attendance(-2, "late"),
         attendance(-3, "excused"),
-        attendance(-31, "present"),
-        attendance(-32, "absent"),
+        attendance(-16, "present"),
+        attendance(-17, "absent"),
+        attendance(-31, "absent"),  # older than both 15-day windows: ignored
         attendance(1, "absent"),  # future: must be ignored
     ]
     features = compute_features(as_of_date=AS_OF, attendance=rows)
     # Current window: present + late, excused ignored -> 100%.
     # Previous window: present + absent -> 50%.
-    assert features.attendance_pct_30d == 100.0
-    assert features.attendance_pct_previous_30d == 50.0
-    assert features.attendance_change_30d == 50.0
+    assert features.attendance_pct_15d == 100.0
+    assert features.attendance_pct_previous_15d == 50.0
+    assert features.attendance_change_15d == 50.0
     assert features.data_sufficiency == "limited"
     assert set(features.missing_indicators) == {"academic", "fees"}
 

@@ -55,7 +55,7 @@ def _attendance(features: FeatureVector) -> tuple[float, list[Factor]] | None:
     if "attendance" in features.missing_indicators:
         return None
     factors: list[Factor] = []
-    pct = features.attendance_pct_30d
+    pct = features.attendance_pct_15d
     if pct is None:
         factors.append(
             Factor(
@@ -82,13 +82,13 @@ def _attendance(features: FeatureVector) -> tuple[float, list[Factor]] | None:
         Factor(
             indicator="attendance",
             code="attendance_level",
-            message=f"Attendance is {pct:.0f}% over the last 30 days.",
+            message=f"Attendance is {pct:.0f}% over the last 15 days.",
             severity=_severity(risk),
             value=pct,
         )
     )
 
-    change = features.attendance_change_30d
+    change = features.attendance_change_15d
     if change is not None:
         if change <= -20:
             risk = min(1.0, risk + 0.35)
@@ -97,8 +97,8 @@ def _attendance(features: FeatureVector) -> tuple[float, list[Factor]] | None:
                     indicator="attendance",
                     code="attendance_sharp_decline",
                     message=(
-                        f"Attendance fell sharply from {features.attendance_pct_previous_30d:.0f}% "
-                        f"to {pct:.0f}% compared with the previous 30 days."
+                        f"Attendance fell sharply from {features.attendance_pct_previous_15d:.0f}% "
+                        f"to {pct:.0f}% compared with the previous 15 days."
                     ),
                     severity="high",
                     value=change,
@@ -110,7 +110,7 @@ def _attendance(features: FeatureVector) -> tuple[float, list[Factor]] | None:
                 Factor(
                     indicator="attendance",
                     code="attendance_decline",
-                    message=f"Attendance fell by {abs(change):.0f} percentage points from the previous 30 days.",
+                    message=f"Attendance fell by {abs(change):.0f} percentage points from the previous 15 days.",
                     severity="warning",
                     value=change,
                 )
@@ -132,7 +132,7 @@ def _attendance(features: FeatureVector) -> tuple[float, list[Factor]] | None:
                 Factor(
                     indicator="attendance",
                     code="attendance_improving",
-                    message=f"Attendance improved by {change:.0f} percentage points from the previous 30 days.",
+                    message=f"Attendance improved by {change:.0f} percentage points from the previous 15 days.",
                     severity="info",
                     value=change,
                 )
@@ -436,7 +436,7 @@ class BaselineRiskEngine:
 def _has_severe_signal(features: FeatureVector) -> bool:
     """Signals that force the High label even when the weighted score is lower."""
     return (
-        (features.attendance_pct_30d is not None and features.attendance_pct_30d < 60)
+        (features.attendance_pct_15d is not None and features.attendance_pct_15d < 60)
         or features.absence_streak >= 5
         or (features.academic_average_60d is not None and features.academic_average_60d < 40)
         or features.fee_overdue_count_6m >= 3
@@ -445,7 +445,7 @@ def _has_severe_signal(features: FeatureVector) -> bool:
 
 def _missing_message(indicator: str) -> str:
     return {
-        "attendance": "No attendance records in the last 30 days, so attendance could not be assessed.",
+        "attendance": "No attendance records in the last 15 days, so attendance could not be assessed.",
         "academic": "No quiz or test scores in the last 60 days, so academic progress could not be assessed.",
         "fees": "No fee records in the last 6 months, so fee patterns could not be assessed.",
     }[indicator]

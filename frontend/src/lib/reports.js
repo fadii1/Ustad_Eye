@@ -21,7 +21,7 @@ export function classOverview(riskRows) {
       return [
         label,
         list.length,
-        pct(mean(list.map((r) => r.features?.attendance_pct_30d))),
+        pct(mean(list.map((r) => r.features?.attendance_pct_15d))),
         pct(mean(list.map((r) => r.features?.academic_average_60d))),
         count('high'),
         count('medium'),
@@ -30,7 +30,7 @@ export function classOverview(riskRows) {
       ]
     })
   return {
-    headers: ['Class', 'Students', 'Attendance, 30 days', 'Average score, 60 days', 'High', 'Medium', 'Low', 'Not analysed'],
+    headers: ['Class', 'Students', 'Attendance, 15 days', 'Average score, 60 days', 'High', 'Medium', 'Low', 'Not analysed'],
     rows,
   }
 }
@@ -43,13 +43,13 @@ export function studentSupport(riskRows) {
     .map((r) => [
       r.full_name,
       r.class_label ?? 'No class',
-      pct(r.features?.attendance_pct_30d),
+      pct(r.features?.attendance_pct_15d),
       pct(r.features?.academic_average_60d),
       r.features?.fee_overdue_count_6m ?? 'n/a',
       LEVEL[r.risk_level] ?? 'Not analysed',
     ])
   return {
-    headers: ['Student', 'Class', 'Attendance, 30 days', 'Average score, 60 days', 'Overdue fee months, 6 months', 'Risk'],
+    headers: ['Student', 'Class', 'Attendance, 15 days', 'Average score, 60 days', 'Overdue fee months, 6 months', 'Risk'],
     rows,
   }
 }

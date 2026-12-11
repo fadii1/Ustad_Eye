@@ -15,9 +15,9 @@ class FeatureVector:
     as_of_date: date
 
     attendance_days_recorded: int = 0
-    attendance_pct_30d: float | None = None
-    attendance_pct_previous_30d: float | None = None
-    attendance_change_30d: float | None = None
+    attendance_pct_15d: float | None = None
+    attendance_pct_previous_15d: float | None = None
+    attendance_change_15d: float | None = None
     absence_streak: int = 0
 
     academic_count_60d: int = 0

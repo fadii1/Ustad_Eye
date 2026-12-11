@@ -219,7 +219,7 @@ Login and logout are handled by Supabase Auth in the browser. FastAPI never sees
 One interface, `RiskEngine.predict(features) -> RiskResult`, with two implementations.
 
 **Features** (computed as of a date, from historical rows only):
-- Attendance: percentage over last 30 days, change versus the previous 30 days, longest absence streak.
+- Attendance: percentage over the last 15 days, change versus the previous 15 days, longest absence streak.
 - Academic: mean percentage over last 60 days, trend slope, number of scores below 40%.
 - Fees: overdue count in last 6 months, consecutive unpaid months, outstanding balance ratio.
 

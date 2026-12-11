@@ -5,7 +5,7 @@
 A deterministic rule-based baseline. It is not a trained model and has no accuracy metrics. The UI, API and database all say so.
 
 Inputs (only records on or before the analysis date):
-- Attendance in the last 30 days, previous 30-day comparison and current absence streak.
+- Attendance in the last 15 days, previous 15-day comparison and current absence streak.
 - Quiz/test percentages in the last 60 days, trend per 30 days and count of scores below 40%.
 - Fee records in the last 6 months: overdue months, consecutive unpaid months and outstanding balance ratio.
 

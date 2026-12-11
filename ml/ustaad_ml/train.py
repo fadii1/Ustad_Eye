@@ -22,8 +22,8 @@ from typing import Any
 
 MODEL_FEATURES = [
     "attendance_days_recorded",
-    "attendance_pct_30d",
-    "attendance_change_30d",
+    "attendance_pct_15d",
+    "attendance_change_15d",
     "absence_streak",
     "academic_count_60d",
     "academic_average_60d",
@@ -252,8 +252,8 @@ def make_synthetic_dataset(n: int = 240, *, seed: int = 42):
                 DATE_COLUMN: start + timedelta(days=index // 2),
                 LABEL_COLUMN: int(rng.random() < probability),
                 "attendance_days_recorded": int(rng.integers(15, 31)),
-                "attendance_pct_30d": attendance,
-                "attendance_change_30d": change,
+                "attendance_pct_15d": attendance,
+                "attendance_change_15d": change,
                 "absence_streak": absence_streak,
                 "academic_count_60d": int(rng.integers(2, 10)),
                 "academic_average_60d": academic,

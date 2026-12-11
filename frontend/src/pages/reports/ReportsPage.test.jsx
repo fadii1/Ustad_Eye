@@ -10,8 +10,8 @@ vi.mock('../../api/risk', () => ({ riskApi: { students: vi.fn() } }))
 vi.mock('../../api/records', () => ({ feesApi: { list: vi.fn() } }))
 
 const students = [
-  { full_name: 'Ayesha Raza', class_label: '8 / B', risk_level: 'high', risk_score: 0.8, features: { attendance_pct_30d: 61, academic_average_60d: 48, fee_overdue_count_6m: 2 } },
-  { full_name: 'Hina Shah', class_label: '7 / A', risk_level: 'low', risk_score: 0.1, features: { attendance_pct_30d: 93, academic_average_60d: 71, fee_overdue_count_6m: 0 } },
+  { full_name: 'Ayesha Raza', class_label: '8 / B', risk_level: 'high', risk_score: 0.8, features: { attendance_pct_15d: 61, academic_average_60d: 48, fee_overdue_count_6m: 2 } },
+  { full_name: 'Hina Shah', class_label: '7 / A', risk_level: 'low', risk_score: 0.1, features: { attendance_pct_15d: 93, academic_average_60d: 71, fee_overdue_count_6m: 0 } },
 ]
 
 beforeEach(() => {

@@ -14,6 +14,9 @@ from ustaad_ml.types import FeatureVector
 Record = dict[str, Any]
 
 
+# Attendance is compared over two back-to-back windows of this many days.
+ATTENDANCE_WINDOW_DAYS = 15
+
 def as_date(value: Any) -> date:
     if isinstance(value, datetime):
         return value.date()
@@ -132,9 +135,9 @@ def compute_features(
     academic_rows = [row for row in academic if as_date(row["assessed_on"]) <= as_of]
     fee_rows = [row for row in fees if _month_start(as_date(row["fee_month"])) <= _month_start(as_of)]
 
-    current_start = as_of - timedelta(days=29)
+    current_start = as_of - timedelta(days=ATTENDANCE_WINDOW_DAYS - 1)
     previous_end = current_start - timedelta(days=1)
-    previous_start = previous_end - timedelta(days=29)
+    previous_start = previous_end - timedelta(days=ATTENDANCE_WINDOW_DAYS - 1)
     current_attendance = _window(attendance_rows, "attendance_date", current_start, as_of)
     previous_attendance = _window(attendance_rows, "attendance_date", previous_start, previous_end)
 
@@ -181,9 +184,9 @@ def compute_features(
     return FeatureVector(
         as_of_date=as_of,
         attendance_days_recorded=len(current_attendance),
-        attendance_pct_30d=current_pct,
-        attendance_pct_previous_30d=previous_pct,
-        attendance_change_30d=change,
+        attendance_pct_15d=current_pct,
+        attendance_pct_previous_15d=previous_pct,
+        attendance_change_15d=change,
         absence_streak=_absence_streak(attendance_rows),
         academic_count_60d=len(points),
         academic_average_60d=academic_average,

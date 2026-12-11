@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { classOverview, feeCollection, studentSupport } from './reports'
 
 const risk = [
-  { full_name: 'A', class_label: '7 / A', risk_level: 'high', risk_score: 0.8, features: { attendance_pct_30d: 60, academic_average_60d: 40, fee_overdue_count_6m: 2 } },
-  { full_name: 'B', class_label: '7 / A', risk_level: 'low', risk_score: 0.1, features: { attendance_pct_30d: 90, academic_average_60d: null } },
+  { full_name: 'A', class_label: '7 / A', risk_level: 'high', risk_score: 0.8, features: { attendance_pct_15d: 60, academic_average_60d: 40, fee_overdue_count_6m: 2 } },
+  { full_name: 'B', class_label: '7 / A', risk_level: 'low', risk_score: 0.1, features: { attendance_pct_15d: 90, academic_average_60d: null } },
   { full_name: 'C', class_label: '6 / A', risk_level: null, features: null },
 ]
 
