@@ -133,15 +133,6 @@ export default function LandingPage() {
           </table>
         </div>
       </section>
-
-      <footer className="le-wrap le-foot">
-        <Logo tone="light" />
-        <nav aria-label="Footer" className="le-foot-links">
-          <Link to="/login" className="le-link">Staff sign in</Link>
-          <Link to="/signup" className="le-link">Register a school</Link>
-          <Link to="/forgot-password" className="le-link">Reset your password</Link>
-        </nav>
-      </footer>
     </div>
   )
 }

@@ -1,4 +1,4 @@
-/* Hallmark v2.0.0 · theme: almanac (dealt 1/3, seed school-dropout-risk-early-3230·3a4bd19c·2026-12-11·r0), material kept, palette yields to the project's own green, saffron and paper · genre: editorial · shape: Workbench · job: sign in · nav: edge-aligned wordmark and one action · footer: one row of links under the firm rule · hero: Stage, head left, the register sheet right · signature: the risk register, each row with its plain-language reason */
+/* Hallmark v2.0.0 · theme: almanac (dealt 1/3, seed school-dropout-risk-early-3230·3a4bd19c·2026-12-11·r0), material kept, palette yields to the project's own green, saffron and paper · genre: editorial · shape: Workbench · job: sign in · nav: edge-aligned wordmark and one action · footer: none · hero: Stage, head left, the register sheet right · signature: the risk register, each row with its plain-language reason */
 /* critique: the old page sold a school with invented counts and a form that sent nothing; this one shows the register itself and says plainly what the baseline does not claim. */
 /* waive 84: the live risk page needs a Supabase project and real student records; a capture would show private data, so the register is built with fictional sample rows labelled as such. */
 
@@ -214,10 +214,6 @@
 .le-modules { margin-top: 2.5rem; }
 .le-state--done { color: var(--le-low); font-weight: 700; }
 .le-state--next { color: var(--le-muted); }
-
-/* footer mast */
-.le-foot { border-top: 2px solid var(--le-rule-2); padding-block: 1.75rem 2.5rem; }
-.le-foot-links { margin-top: 1.25rem; display: flex; flex-wrap: wrap; gap: 1.5rem; font-size: 0.9375rem; }
 
 @media (prefers-reduced-motion: reduce) {
   .le-btn { transition: none; }
