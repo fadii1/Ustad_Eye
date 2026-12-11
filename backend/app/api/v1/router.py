@@ -6,6 +6,7 @@ from app.api.v1.endpoints import (
     auth,
     classes,
     fees,
+    interventions,
     risk,
     student_records,
     students,
@@ -23,3 +24,4 @@ api_router.include_router(attendance.router)
 api_router.include_router(academic_records.router)
 api_router.include_router(fees.router)
 api_router.include_router(risk.router)
+api_router.include_router(interventions.router)

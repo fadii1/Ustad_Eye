@@ -21,6 +21,7 @@ from app.services.academic import AcademicService
 from app.services.attendance import AttendanceService
 from app.services.classes import ClassService
 from app.services.fees import FeeService
+from app.services.interventions import InterventionService
 from app.services.risk import RiskService
 from app.services.students import StudentService
 from app.services.teachers import TeacherService
@@ -219,6 +220,13 @@ def get_fee_service(
     db: SyncPostgrestClient = Depends(get_user_db),
 ) -> FeeService:
     return FeeService(db, actor_id=user.id)
+
+
+def get_intervention_service(
+    user: CurrentUser = Depends(require_staff),
+    db: SyncPostgrestClient = Depends(get_user_db),
+) -> InterventionService:
+    return InterventionService(db, actor_id=user.id)
 
 
 def get_risk_service(

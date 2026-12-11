@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bell, Check, CheckCheck, CircleAlert, Clock3, RotateCcw, Search, ShieldAlert, UserRound, X } from 'lucide-react'
+import { interventionsApi } from '../../api/interventions'
 import { studentsApi } from '../../api/students'
 import { RiskExplanation } from '../../components/risk/RiskExplanation'
 import { Alert } from '../../components/ui/Alert'
@@ -12,37 +13,12 @@ import { PageLoader } from '../../components/ui/Spinner'
 import { useAuth } from '../../context/authContext'
 import { useRiskStudents } from '../../hooks/useRisk'
 import { ApiError } from '../../lib/apiClient'
-import { buildCases } from '../../lib/interventions'
+import { buildCases, statusesByPrediction } from '../../lib/interventions'
 
 const STATUSES = ['All', 'Open', 'Acknowledged', 'Resolved', 'Dismissed']
 const STATUS_TONE = { Open: 'danger', Acknowledged: 'warning', Resolved: 'success', Dismissed: 'neutral' }
 const isActive = (status) => status !== 'Resolved' && status !== 'Dismissed'
 const dateTime = new Intl.DateTimeFormat('en-PK', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
-
-// shortcut: case statuses live in this browser's localStorage because interventions have no API yet (module 6).
-// Keyed by prediction, so a new risk calculation reopens the case. Move to the API when it exists.
-function useCaseStatuses(schoolId) {
-  const key = `early-bell:cases:${schoolId}`
-  const [statuses, setStatuses] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem(key)) ?? {}
-    } catch {
-      return {}
-    }
-  })
-  function setStatus(caseKey, status) {
-    setStatuses((current) => {
-      const next = { ...current, [caseKey]: { status, at: new Date().toISOString() } }
-      try {
-        localStorage.setItem(key, JSON.stringify(next))
-      } catch {
-        // Storage full or blocked: the change still shows for this visit.
-      }
-      return next
-    })
-  }
-  return [statuses, setStatus]
-}
 
 function PriorityBadge({ level }) {
   return <Badge tone={level === 'High' ? 'danger' : 'warning'}>{level} risk</Badge>
@@ -69,7 +45,7 @@ function DetailSection({ icon: Icon, title, children }) {
   )
 }
 
-function CaseDetail({ item, onStatus, schoolName, riskPath }) {
+function CaseDetail({ item, onStatus, saving, saveError, schoolName, riskPath }) {
   const student = useQuery({ queryKey: ['students', item.studentId], queryFn: () => studentsApi.get(item.studentId) })
   const guardian = student.data?.guardian_name
   const firstReason = item.reasons[0]?.message
@@ -108,14 +84,17 @@ function CaseDetail({ item, onStatus, schoolName, riskPath }) {
       </DetailSection>
 
       <div className="flex flex-wrap items-center gap-2 border-t border-paper-edge pt-4">
-        {item.status === 'Open' && <Button size="sm" icon={Check} onClick={() => onStatus(item, 'Acknowledged')}>Acknowledge</Button>}
-        {isActive(item.status) && <Button size="sm" variant="secondary" icon={CheckCheck} onClick={() => onStatus(item, 'Resolved')}>Mark resolved</Button>}
-        {item.status === 'Open' && <Button size="sm" variant="ghost" icon={X} onClick={() => onStatus(item, 'Dismissed')}>Dismiss</Button>}
-        {!isActive(item.status) && <Button size="sm" variant="secondary" icon={RotateCcw} onClick={() => onStatus(item, 'Open')}>Reopen</Button>}
+        {item.status === 'Open' && <Button size="sm" disabled={saving} icon={Check} onClick={() => onStatus(item, 'Acknowledged')}>Acknowledge</Button>}
+        {isActive(item.status) && <Button size="sm" disabled={saving} variant="secondary" icon={CheckCheck} onClick={() => onStatus(item, 'Resolved')}>Mark resolved</Button>}
+        {item.status === 'Open' && <Button size="sm" disabled={saving} variant="ghost" icon={X} onClick={() => onStatus(item, 'Dismissed')}>Dismiss</Button>}
+        {!isActive(item.status) && <Button size="sm" disabled={saving} variant="secondary" icon={RotateCcw} onClick={() => onStatus(item, 'Open')}>Reopen</Button>}
         <Link to={`/students/${item.studentId}`} className="ml-auto text-sm font-semibold text-brand-700 underline underline-offset-4">
           Open profile
         </Link>
       </div>
+      {saveError && (
+        <Alert tone="error">{saveError instanceof ApiError ? saveError.message : 'The change was not saved. Please try again.'}</Alert>
+      )}
       <p className="text-sm text-ink-muted">
         See every flagged student on the <Link to={riskPath} className="underline underline-offset-4">Dropout risk</Link> page.
       </p>
@@ -129,7 +108,14 @@ export default function InterventionsPage() {
   // The API caps pages at 100; the most urgent 100 of each level is the working queue.
   const high = useRiskStudents({ risk_level: 'high', student_status: 'active', page: 1, page_size: 100 })
   const medium = useRiskStudents({ risk_level: 'medium', student_status: 'active', page: 1, page_size: 100 })
-  const [statuses, setStatus] = useCaseStatuses(profile?.school?.id ?? 'school')
+  const queryClient = useQueryClient()
+  const saved = useQuery({ queryKey: ['interventions'], queryFn: () => interventionsApi.listAll() })
+  const statuses = useMemo(() => statusesByPrediction(saved.data ?? []), [saved.data])
+  const setStatus = useMutation({
+    mutationFn: ({ item, status }) =>
+      interventionsApi.set({ student_id: item.studentId, prediction_id: item.predictionId, status: status.toLowerCase() }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['interventions'] }),
+  })
   const [filter, setFilter] = useState('All')
   const [search, setSearch] = useState('')
   const [selectedKey, setSelectedKey] = useState(null)
@@ -157,10 +143,10 @@ export default function InterventionsPage() {
   }
 
   let body
-  if (high.isPending || medium.isPending) {
+  if (high.isPending || medium.isPending || saved.isPending) {
     body = <PageLoader label="Loading students who need follow-up…" />
-  } else if (high.isError || medium.isError) {
-    const error = high.error ?? medium.error
+  } else if (high.isError || medium.isError || saved.isError) {
+    const error = high.error ?? medium.error ?? saved.error
     body = (
       <Alert tone="error" title="We could not load the follow-up queue">
         {error instanceof ApiError ? error.message : 'Please try again.'}
@@ -264,7 +250,9 @@ export default function InterventionsPage() {
               <CaseDetail
                 key={selected.key}
                 item={selected}
-                onStatus={(item, status) => setStatus(item.key, status)}
+                onStatus={(item, status) => setStatus.mutate({ item, status })}
+                saving={setStatus.isPending}
+                saveError={setStatus.error}
                 schoolName={profile?.school?.name ?? ''}
                 riskPath={riskPath}
               />
@@ -287,9 +275,6 @@ export default function InterventionsPage() {
         title="Intervention center"
         description="Students flagged as high or medium risk, with the reasons and a suggested next step."
       />
-      <p className="mb-5 text-sm text-ink-muted">
-        Case statuses are saved on this device only for now. Other staff will not see them.
-      </p>
       {body}
     </>
   )

@@ -29,8 +29,8 @@ A dropout early-warning system for schools: attendance, scores and fees read tog
 | 3. Academic data: attendance, scores, fees, CSV and Excel import | Done |
 | 4. Risk prediction (transparent baseline with reasons; no accuracy claim) | Done |
 | 5. Dashboards (live counts and high-risk list) | Done |
-| 6. Interventions (queue from real at-risk students; statuses saved per device for now) | Partial |
-| 7. Reports and hardening | Partial |
+| 6. Interventions (queue from real at-risk students; case status saved for the whole school) | Done |
+| 7. Reports (class overview, student support, fee collection; CSV export) | Done |
 
 See [docs/PLAN.md](docs/PLAN.md) for the full design and roadmap.
 
@@ -44,7 +44,8 @@ See [docs/PLAN.md](docs/PLAN.md) for the full design and roadmap.
 - **Fees:** generate a month for a class, record partial or full payments; paid, pending and overdue are worked out from amounts and due dates.
 - **Imports:** missing columns are named before upload, common header spellings are accepted (`roll`, `dob`, `class`...), dates may be day-first, and every failed row says why.
 - **Risk:** a transparent baseline scores attendance, academic and fee signals and explains each flag in plain words. Students with too little data are marked provisional, never quietly low.
-- **Dashboard and interventions:** live student, class and risk counts; a follow-up queue of high and medium risk students with reasons and a guardian message draft.
+- **Dashboard and interventions:** live student, class and risk counts; a follow-up queue of high and medium risk students with reasons, a guardian message draft, and statuses every staff member sees.
+- **Reports:** class overview, student support list and monthly fee collection built from real records, with CSV export.
 - Teachers see only their assigned classes. Responsive layout, keyboard and screen-reader friendly.
 
 ## Folder map

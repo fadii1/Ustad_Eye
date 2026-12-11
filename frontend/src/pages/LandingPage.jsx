@@ -22,8 +22,8 @@ const MODULES = [
   ['Attendance, scores and fees', 'Ready'],
   ['Risk analysis with reasons', 'Ready'],
   ['Dashboards', 'Ready'],
-  ['Interventions and follow up', 'Partial'],
-  ['Reports', 'Partial'],
+  ['Interventions and follow up', 'Ready'],
+  ['Reports', 'Ready'],
 ]
 
 export default function LandingPage() {
